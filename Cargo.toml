@@ -5,7 +5,7 @@ version = "0.3.15"
 authors = ["Chris Wong <lambda.fairy@gmail.com>", "Dan Gohman <dev@sunfishcode.online>"]
 
 license = "MIT OR Apache-2.0"
-edition = "2018"
+edition = "2021"
 documentation = "https://docs.rs/errno"
 repository = "https://github.com/lambda-fairy/rust-errno"
 description = "Cross-platform interface to the `errno` variable."
