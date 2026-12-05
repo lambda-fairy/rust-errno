@@ -20,14 +20,21 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        rust: [stable, nightly, '1.56']
+        build: [msrv, stable, nightly]
+        include:
+          - build: msrv
+            rust: "1.56"
+          - build: stable
+            rust: stable
+          - build: nightly
+            rust: nightly
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
       - name: Generate lockfile
         env:
-          # Prefer compatible dependencies for Rust 1.56.
-          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.rust == '1.56' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
+          # Prefer compatible dependencies for MSRV.
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.build == 'msrv' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
         run: cargo generate-lockfile
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@master
