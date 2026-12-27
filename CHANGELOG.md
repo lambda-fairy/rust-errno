@@ -1,5 +1,7 @@
 # [Unreleased]
 
+- Bound the search for the end of truncated error descriptions on Unix and WASI.
+
 # [0.3.15] - 2026-11-12
 
 - Support QNX 8 (target_os = "qnx")
