@@ -100,6 +100,30 @@ pub fn set_errno(err: Errno) {
     sys::set_errno(err)
 }
 
+// Keep the available prefix on ERANGE, even if strerror_r omitted the NUL
+// or split a multibyte character at the end of the buffer.
+#[cfg(any(unix, target_os = "wasi"))]
+fn description_from_buf(buf: &[u8]) -> &str {
+    let len = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+    let bytes = &buf[..len];
+    match core::str::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(error) => {
+            // SAFETY: valid_up_to is the length of the prefix just validated.
+            unsafe { core::str::from_utf8_unchecked(&bytes[..error.valid_up_to()]) }
+        }
+    }
+}
+
+#[cfg(any(unix, target_os = "wasi"))]
+#[test]
+fn bounded_description() {
+    assert_eq!(description_from_buf(b"message\0unused"), "message");
+    assert_eq!(description_from_buf(b"\0"), "");
+    assert_eq!(description_from_buf(b"full"), "full");
+    assert_eq!(description_from_buf(b"cut\xe2\x82"), "cut");
+}
+
 #[test]
 fn it_works() {
     let x = errno();
